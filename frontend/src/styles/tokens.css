@@ -1,0 +1,175 @@
+/*
+ * Design tokens: every colour, size and radius used by global.css.
+ * Taken from the XenoProxy interface so both products share one look: dark by default,
+ * a cyan-to-green accent, surfaces on a ladder, hairline borders with a soft lift.
+ * Change the brand here only.
+ */
+
+:root,
+:root[data-theme="dark"] {
+  color-scheme: dark;
+
+  --bg: #0a0e14;
+  --surface: #11161f;
+  --surface-2: #161c27;
+  --surface-overlay: #1b2230;
+  --surface-hover: rgb(255 255 255 / 0.045);
+
+  --border: #232c3a;
+  --border-strong: #313c4e;
+  --border-subtle: #1a2130;
+
+  --text-color: #e8edf5;
+  --muted: #8d9bb0;
+  --faint: #64718a;
+
+  --primary: #35cfe8;
+  --primary-hover: #52dcf2;
+  --on-primary: #04131a;
+  --primary-soft: rgb(53 207 232 / 0.12);
+  --primary-border: rgb(53 207 232 / 0.25);
+  --accent-from: #1ddf6e;
+  --accent-to: #20c6e8;
+
+  --danger: #ff8a84;
+  --danger-bg: rgb(255 84 76 / 0.12);
+  --warning: #f0bd6a;
+  --warning-bg: rgb(233 165 59 / 0.11);
+  --success: #68dca3;
+  --success-bg: rgb(62 203 139 / 0.11);
+  --info-bg: rgb(65 191 226 / 0.11);
+  --focus: #35cfe8;
+
+  --page-backdrop:
+    radial-gradient(900px 500px at 12% -8%, rgb(17 96 71 / 0.15), transparent 70%),
+    radial-gradient(800px 500px at 95% 4%, rgb(15 95 107 / 0.15), transparent 72%);
+
+  --shadow-sm: 0 1px 2px rgb(0 0 0 / 0.4), 0 1px 3px rgb(0 0 0 / 0.25);
+  --shadow: 0 1px 2px rgb(0 0 0 / 0.4), 0 8px 24px -8px rgb(0 0 0 / 0.5);
+  --shadow-lg: 0 1px 3px rgb(0 0 0 / 0.5), 0 24px 48px -16px rgb(0 0 0 / 0.65);
+  --shadow-ring: inset 0 1px 0 0 rgb(255 255 255 / 0.04);
+  --glow-accent: 0 0 0 1px rgb(53 207 232 / 0.3), 0 0 24px -6px rgb(53 207 232 / 0.35);
+
+  --focus-ring: 0 0 0 2px var(--bg), 0 0 0 4px var(--primary);
+}
+
+:root[data-theme="light"] {
+  color-scheme: light;
+
+  --bg: #eef1f6;
+  --surface: #ffffff;
+  --surface-2: #f6f8fb;
+  --surface-overlay: #ffffff;
+  --surface-hover: rgb(15 23 42 / 0.045);
+
+  --border: #dfe4ec;
+  --border-strong: #c3cbd8;
+  --border-subtle: #ebeef3;
+
+  --text-color: #0f1722;
+  --muted: #556173;
+  --faint: #7b8697;
+
+  /* Cyan has too little contrast on white, so light mode deepens the accent. */
+  --primary: #0a6d96;
+  --primary-hover: #085a7c;
+  --on-primary: #ffffff;
+  --primary-soft: rgb(10 109 150 / 0.08);
+  --primary-border: rgb(10 109 150 / 0.22);
+  --accent-from: #0f8f5e;
+  --accent-to: #0a7f96;
+
+  --danger: #b02a21;
+  --danger-bg: rgb(176 42 33 / 0.08);
+  --warning: #8a5300;
+  --warning-bg: rgb(138 83 0 / 0.08);
+  --success: #15693d;
+  --success-bg: rgb(21 105 61 / 0.08);
+  --info-bg: rgb(10 92 112 / 0.08);
+  --focus: #0a6d96;
+
+  --page-backdrop:
+    radial-gradient(900px 500px at 12% -8%, rgb(15 143 94 / 0.07), transparent 70%),
+    radial-gradient(800px 500px at 95% 4%, rgb(10 127 150 / 0.07), transparent 72%);
+
+  --shadow-sm: 0 1px 2px rgb(15 23 34 / 0.06), 0 1px 3px rgb(15 23 34 / 0.04);
+  --shadow: 0 1px 2px rgb(15 23 34 / 0.06), 0 8px 24px -10px rgb(15 23 34 / 0.14);
+  --shadow-lg: 0 1px 3px rgb(15 23 34 / 0.08), 0 24px 48px -18px rgb(15 23 34 / 0.2);
+  --shadow-ring: inset 0 1px 0 0 rgb(255 255 255 / 0.6);
+  --glow-accent: 0 0 0 1px rgb(10 109 150 / 0.22), 0 0 20px -6px rgb(10 109 150 / 0.25);
+
+  --focus-ring: 0 0 0 2px #ffffff, 0 0 0 4px var(--primary);
+}
+
+@media (prefers-color-scheme: light) {
+  :root:not([data-theme]) {
+    color-scheme: light;
+    --bg: #eef1f6;
+    --surface: #ffffff;
+    --surface-2: #f6f8fb;
+    --surface-overlay: #ffffff;
+    --surface-hover: rgb(15 23 42 / 0.045);
+    --border: #dfe4ec;
+    --border-strong: #c3cbd8;
+    --border-subtle: #ebeef3;
+    --text-color: #0f1722;
+    --muted: #556173;
+    --faint: #7b8697;
+    --primary: #0a6d96;
+    --primary-hover: #085a7c;
+    --on-primary: #ffffff;
+    --primary-soft: rgb(10 109 150 / 0.08);
+    --primary-border: rgb(10 109 150 / 0.22);
+    --accent-from: #0f8f5e;
+    --accent-to: #0a7f96;
+    --danger: #b02a21;
+    --danger-bg: rgb(176 42 33 / 0.08);
+    --warning: #8a5300;
+    --warning-bg: rgb(138 83 0 / 0.08);
+    --success: #15693d;
+    --success-bg: rgb(21 105 61 / 0.08);
+    --info-bg: rgb(10 92 112 / 0.08);
+    --focus: #0a6d96;
+    --page-backdrop:
+      radial-gradient(900px 500px at 12% -8%, rgb(15 143 94 / 0.07), transparent 70%),
+      radial-gradient(800px 500px at 95% 4%, rgb(10 127 150 / 0.07), transparent 72%);
+    --shadow-sm: 0 1px 2px rgb(15 23 34 / 0.06), 0 1px 3px rgb(15 23 34 / 0.04);
+    --shadow: 0 1px 2px rgb(15 23 34 / 0.06), 0 8px 24px -10px rgb(15 23 34 / 0.14);
+    --shadow-lg: 0 1px 3px rgb(15 23 34 / 0.08), 0 24px 48px -18px rgb(15 23 34 / 0.2);
+    --shadow-ring: inset 0 1px 0 0 rgb(255 255 255 / 0.6);
+    --glow-accent: 0 0 0 1px rgb(10 109 150 / 0.22), 0 0 20px -6px rgb(10 109 150 / 0.25);
+    --focus-ring: 0 0 0 2px #ffffff, 0 0 0 4px var(--primary);
+  }
+}
+
+:root {
+  --font: "Inter Variable", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-mono: "JetBrains Mono Variable", ui-monospace, Consolas, monospace;
+  --text-xs: 0.75rem;
+  --text-sm: 0.8125rem;
+  --text: 0.875rem;
+  --text-lg: 1rem;
+  --text-xl: 1.25rem;
+  --text-2xl: 1.625rem;
+
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+  --space-6: 1.5rem;
+  --space-8: 2rem;
+
+  --radius-sm: 6px;
+  --radius: 10px;
+  --radius-lg: 14px;
+  --radius-pill: 999px;
+
+  --topbar-h: 3.5rem;
+  --sidebar-w: 15rem;
+  --sidebar-w-collapsed: 4rem;
+
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --duration-fast: 120ms;
+  --duration-base: 180ms;
+  --duration-slow: 300ms;
+}

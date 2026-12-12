@@ -1,0 +1,61 @@
+/*
+ * Tailwind entry point. Utilities read the tokens from tokens.css through `var()`,
+ * so a theme switch updates utility classes and components alike.
+ */
+
+@import "tailwindcss";
+
+@theme inline {
+  --font-sans: var(--font);
+  --font-code: var(--font-mono);
+
+  --color-bg: var(--bg);
+  --color-surface: var(--surface);
+  --color-surface-2: var(--surface-2);
+  --color-surface-overlay: var(--surface-overlay);
+  --color-surface-hover: var(--surface-hover);
+
+  --color-border: var(--border);
+  --color-border-strong: var(--border-strong);
+  --color-border-subtle: var(--border-subtle);
+
+  --color-text: var(--text-color);
+  --color-muted: var(--muted);
+  --color-faint: var(--faint);
+
+  --color-primary: var(--primary);
+  --color-primary-hover: var(--primary-hover);
+  --color-on-primary: var(--on-primary);
+  --color-primary-soft: var(--primary-soft);
+  --color-primary-border: var(--primary-border);
+  --color-accent-from: var(--accent-from);
+  --color-accent-to: var(--accent-to);
+
+  --color-danger: var(--danger);
+  --color-danger-bg: var(--danger-bg);
+  --color-warning: var(--warning);
+  --color-warning-bg: var(--warning-bg);
+  --color-success: var(--success);
+  --color-success-bg: var(--success-bg);
+  --color-info-bg: var(--info-bg);
+  --color-content: var(--text-color);
+  --color-surface-raised: var(--surface-2);
+  --color-surface-sunken: var(--bg);
+  --color-primary-content: var(--on-primary);
+  --color-success-soft: var(--success-bg);
+  --color-danger-soft: var(--danger-bg);
+
+  --radius-md: var(--radius);
+  --radius-xl: var(--radius-lg);
+  --radius-pill: 999px;
+
+  --shadow-panel: var(--shadow);
+  --shadow-float: var(--shadow-lg);
+  --shadow-soft: var(--shadow-sm);
+  --shadow-inset: var(--shadow-ring);
+  --shadow-glow: var(--glow-accent);
+  --shadow-accent: var(--glow-accent);
+  --shadow-focus: var(--focus-ring);
+
+  --ease-smooth: var(--ease-out);
+}

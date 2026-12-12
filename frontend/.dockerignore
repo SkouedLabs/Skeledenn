@@ -1,0 +1,15 @@
+node_modules
+dist
+coverage
+.git
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.log
+.claude
+.cursor
+CLAUDE.md
+CLAUDE.local.md
+AGENTS.md

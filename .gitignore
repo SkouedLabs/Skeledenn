@@ -1,0 +1,50 @@
+# Local configuration and secrets
+.env
+.env.*
+!.env.example
+*.key
+*.pem
+secrets/
+
+# Python
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+
+# Node
+node_modules/
+dist/
+
+# Editors and OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+
+# AI assistant context and project docs (kept out of git by default)
+.claude/
+CLAUDE.md
+docs/specification.md
+docs/progress.md
+
+# More keys, local data and AI context
+*.p12
+*.pfx
+logs/
+*.log
+*.sqlite
+*.db
+*.dump
+build/
+coverage/
+CLAUDE.local.md
+.clauderules
+.clinerules
+.roomodes
+.cursor/
+AGENTS.md

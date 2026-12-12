@@ -1,0 +1,148 @@
+# Hardened stack. Starts with a plain `docker compose up --build` (no .env required).
+# Demo identity providers (OIDC + LDAPS): add `-f docker-compose.demo.yml`, see README.
+#
+# Secrets: the one-shot `init` service generates them in the `secrets` volume (never overwritten).
+# Each service mounts only the sub-directories it needs (volume subpath, Docker Engine >= 26).
+# Files are 0440 owned by 10001:10001; db (70) and nginx (101) read them through group 10001.
+# Before production: pin every image by digest (image: name:tag@sha256:...).
+
+x-hardening: &hardening
+  read_only: true
+  cap_drop: [ALL]
+  security_opt: [no-new-privileges:true]
+  pids_limit: 200
+  ulimits:
+    core: 0
+  restart: unless-stopped
+  logging:
+    driver: json-file
+    options: { max-size: "10m", max-file: "5" }
+
+x-backend-image: &backend-image
+  image: ${BACKEND_IMAGE:-secure-app-backend:dev}
+  build: ./backend
+
+services:
+  init:
+    <<: [*hardening, *backend-image]
+    restart: "no"
+    user: "10001:10001"
+    command: ["python", "-m", "app.cli", "secrets-init"]
+    volumes:
+      - secrets:/run/app-secrets
+    network_mode: none
+    pids_limit: 50
+
+  db:
+    image: postgres:18-alpine
+    <<: *hardening
+    user: "70:70"
+    group_add: ["10001"]
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_DB: app
+      POSTGRES_PASSWORD_FILE: /run/app-secrets/db-superuser/password
+      POSTGRES_INITDB_ARGS: --auth-host=scram-sha-256
+    tmpfs: [/tmp, /var/run/postgresql]
+    shm_size: 128m
+    volumes:
+      - db_data:/var/lib/postgresql
+      - ./deploy/postgres/init-roles.sh:/docker-entrypoint-initdb.d/10-init-roles.sh:ro
+      - { type: volume, source: secrets, target: /run/app-secrets/db-superuser, read_only: true, volume: { subpath: db-superuser } }
+      - { type: volume, source: secrets, target: /run/app-secrets/db-owner, read_only: true, volume: { subpath: db-owner } }
+      - { type: volume, source: secrets, target: /run/app-secrets/db-runtime, read_only: true, volume: { subpath: db-runtime } }
+    networks: [db_net]
+    mem_limit: 1g
+    healthcheck:
+      test: ["CMD", "pg_isready", "-U", "postgres", "-d", "app"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+    depends_on:
+      init:
+        condition: service_completed_successfully
+
+  # Schema migrations with the owner role, then exits. The backend runs with the DML-only role.
+  migrate:
+    <<: [*hardening, *backend-image]
+    restart: "no"
+    user: "10001:10001"
+    command: ["python", "-m", "app.cli", "migrate"]
+    environment:
+      BACKEND_DB_HOST: db
+    volumes:
+      - { type: volume, source: secrets, target: /run/app-secrets/db-owner, read_only: true, volume: { subpath: db-owner } }
+    networks: [db_net]
+    depends_on:
+      db:
+        condition: service_healthy
+
+  backend:
+    <<: [*hardening, *backend-image]
+    user: "10001:10001"
+    env_file:
+      - path: .env
+        required: false
+    environment:
+      BACKEND_ENVIRONMENT: ${BACKEND_ENVIRONMENT:-production}
+      BACKEND_PUBLIC_URL: ${BACKEND_PUBLIC_URL:-https://localhost:8443}
+      BACKEND_ALLOWED_ORIGINS: '["${BACKEND_PUBLIC_URL:-https://localhost:8443}", "http://localhost:${HTTP_PORT:-8090}"]'
+      BACKEND_DB_HOST: db
+      BACKEND_TRUSTED_PROXY_COUNT: "1"
+      BACKEND_ADMIN_MFA_ENFORCED: ${BACKEND_ADMIN_MFA_ENFORCED:-true}
+    tmpfs: [/tmp]
+    volumes:
+      - { type: volume, source: secrets, target: /run/app-secrets/app, read_only: true, volume: { subpath: app } }
+      - { type: volume, source: secrets, target: /run/app-secrets/bootstrap, read_only: true, volume: { subpath: bootstrap } }
+      - { type: volume, source: secrets, target: /run/app-secrets/db-runtime, read_only: true, volume: { subpath: db-runtime } }
+      - { type: volume, source: secrets, target: /run/app-secrets/ca, read_only: true, volume: { subpath: ca } }
+      - { type: volume, source: secrets, target: /run/app-secrets/ldap, read_only: true, volume: { subpath: ldap } }
+      - { type: volume, source: secrets, target: /run/app-secrets/llm, read_only: true, volume: { subpath: llm } }
+      - { type: volume, source: secrets, target: /run/app-secrets/oidc, read_only: true, volume: { subpath: oidc } }
+    # Lets the backend reach an LLM server running on the host (http://host.docker.internal:11434).
+    extra_hosts: ["host.docker.internal:host-gateway"]
+    networks: [backend_net, db_net, egress_net]
+    mem_limit: 512m
+    healthcheck:
+      test: ["CMD", "python", "-m", "app.cli", "healthcheck"]
+      interval: 10s
+      timeout: 5s
+      retries: 6
+      start_period: 20s
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+
+  frontend:
+    image: ${FRONTEND_IMAGE:-secure-app-frontend:dev}
+    build:
+      context: ./frontend
+      additional_contexts:
+        nginx-config: ./deploy/nginx
+    <<: *hardening
+    user: "101:101"
+    group_add: ["10001"]
+    tmpfs: [/tmp]
+    volumes:
+      - { type: volume, source: secrets, target: /run/app-secrets/tls, read_only: true, volume: { subpath: tls } }
+    ports:
+      - "127.0.0.1:${HTTPS_PORT:-8443}:8443"
+      - "127.0.0.1:${HTTP_PORT:-8090}:8080"
+    networks: [frontend_net, backend_net]
+    mem_limit: 128m
+    depends_on:
+      backend:
+        condition: service_healthy
+
+volumes:
+  db_data:
+  secrets:
+
+networks:
+  frontend_net:
+  backend_net:
+    internal: true
+  db_net:
+    internal: true
+  # Outbound only (identity provider, LLM server, SMTP...). Remove if the app needs no egress.
+  egress_net:
