@@ -14,7 +14,7 @@ Runnable, secure-by-design starting point for internal web applications: local, 
 ## Architecture
 ```mermaid
 flowchart LR
-  Browser -->|HTTPS 8443 / HTTP 8090| Nginx[nginx: SPA + TLS]
+  Browser -->|HTTPS 8443 / HTTP 8080| Nginx[nginx: SPA + TLS]
   Nginx -->|/api, /mcp| Backend[FastAPI backend]
   MCPClient[MCP client] -->|Bearer API key| Nginx
   Backend --> PostgreSQL
@@ -37,7 +37,7 @@ git clone <repo> && cd skeledenn
 docker compose up -d --build                     # no .env needed; optional: cp .env.example .env
 docker compose run --rm init python -m app.cli show-initial-credentials
 ```
-Equivalent: `podman compose up -d --build` (rootless). Open https://localhost:8443 (self-signed certificate), or http://localhost:8090 without TLS. Sign in as `admin` with the printed password, then change it. SSO needs the HTTPS URL.
+Equivalent: `podman compose up -d --build` (rootless). Open https://localhost:8443 (self-signed certificate), or http://localhost:8080 without TLS. Sign in as `admin` with the printed password, then change it. SSO needs the HTTPS URL.
 
 **Demo identity providers** (local testing only): a mock OIDC server and a GLAuth LDAPS directory with a private CA.
 ```bash
@@ -62,7 +62,7 @@ All variables are optional; see `.env.example` for the full list. Session, MFA, 
 |---|---|---|
 | `BACKEND_PUBLIC_URL` | `https://localhost:8443` | External URL (cookies, CSRF origin, OIDC redirect) |
 | `HTTPS_PORT` | `8443` | HTTPS port published on 127.0.0.1 |
-| `HTTP_PORT` | `8090` | Plain HTTP port published on 127.0.0.1 (localhost only) |
+| `HTTP_PORT` | `8080` | Plain HTTP port published on 127.0.0.1 (localhost only) |
 | `BACKEND_ENVIRONMENT` | `production` | `development` allows an http OIDC issuer and plain env secrets |
 | `BACKEND_ADMIN_MFA_ENFORCED` | `true` (demo: `false`) | Administrators must enrol TOTP before any admin action |
 | `BACKEND_OIDC_ENABLED`, `_ISSUER`, `_CLIENT_ID`, `_ADMIN_GROUP` | off | OIDC provider; client secret in `oidc/client_secret` |

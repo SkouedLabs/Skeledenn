@@ -86,7 +86,7 @@ services:
     environment:
       BACKEND_ENVIRONMENT: ${BACKEND_ENVIRONMENT:-production}
       BACKEND_PUBLIC_URL: ${BACKEND_PUBLIC_URL:-https://localhost:8443}
-      BACKEND_ALLOWED_ORIGINS: '["${BACKEND_PUBLIC_URL:-https://localhost:8443}", "http://localhost:${HTTP_PORT:-8090}"]'
+      BACKEND_ALLOWED_ORIGINS: '["${BACKEND_PUBLIC_URL:-https://localhost:8443}", "http://localhost:${HTTP_PORT:-8080}"]'
       BACKEND_DB_HOST: db
       BACKEND_TRUSTED_PROXY_COUNT: "1"
       BACKEND_ADMIN_MFA_ENFORCED: ${BACKEND_ADMIN_MFA_ENFORCED:-true}
@@ -127,7 +127,7 @@ services:
       - { type: volume, source: secrets, target: /run/app-secrets/tls, read_only: true, volume: { subpath: tls } }
     ports:
       - "127.0.0.1:${HTTPS_PORT:-8443}:8443"
-      - "127.0.0.1:${HTTP_PORT:-8090}:8080"
+      - "127.0.0.1:${HTTP_PORT:-8080}:8080"
     networks: [frontend_net, backend_net]
     mem_limit: 128m
     depends_on:
