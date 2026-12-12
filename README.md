@@ -1,11 +1,20 @@
+<p align="center"><img src="frontend/public/logo-mark.png" width="96" alt="Skeledenn logo"></p>
+
 # Skeledenn
 
 Runnable, secure-by-design starting point for internal web applications: local, LDAPS and OIDC sign-in, MFA, encryption at rest, audit trail, an LLM assistant in agent mode and an MCP endpoint, already wired.
 
+## Screenshots
+
+|  |  |
+|---|---|
+| ![Sign-in](docs/screenshots/login.png)<br><sub>**Sign-in** — local, LDAPS and SSO on one page, with the security features listed beside it.</sub> | ![Home](docs/screenshots/home.png)<br><sub>**Home** — the signed-in identity, MFA state and the entry points for the assistant, MCP and audit log.</sub> |
+| ![Assistant](docs/screenshots/assistant.png)<br><sub>**Assistant** — chat with the LLM; agent mode and the configuration are shown beside the conversation.</sub> | ![Settings](docs/screenshots/settings.png)<br><sub>**Settings** — administrators edit the language model, OIDC, LDAPS, network and other sections, with secrets write-only.</sub> |
+
 ## Architecture
 ```mermaid
 flowchart LR
-  Browser -->|HTTPS 8443 / HTTP 8080| Nginx[nginx: SPA + TLS]
+  Browser -->|HTTPS 8443 / HTTP 8090| Nginx[nginx: SPA + TLS]
   Nginx -->|/api, /mcp| Backend[FastAPI backend]
   MCPClient[MCP client] -->|Bearer API key| Nginx
   Backend --> PostgreSQL
